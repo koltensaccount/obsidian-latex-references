@@ -1,12 +1,10 @@
 # Obsidian LaTeX References
 
-> Professional LaTeX homework authoring in Obsidian with clickable mathematical definition publishing to Digital Garden.
-
-`obsidian-latex-references` pairs with the open-source **LaTeX Live** editor to provide an Overleaf-replacement authoring experience in Obsidian: live editing, reliable undo/redo, snippet expansion with LaTeX Suite, high-speed PDF compilation with SyncTeX, and our custom **Option + L (⌥ L)** mathematical callout linking workflow.
+`obsidian-latex-references` connects Obsidian's open-source LaTeX Live editor to mathematical callouts in your vault and publishes approved references to Digital Garden. You get live editing, standard undo and redo, LaTeX Suite snippet expansion, PDF compilation with SyncTeX, and an `Option+L` picker that inserts clickable links into compiled homework PDFs.
 
 ---
 
-## Architectural Model
+## Architectural model
 
 ```
 ┌─────────────────────────────────────────────────────────────┐
@@ -31,45 +29,45 @@
        └───────────────┘               └───────────────┘
 ```
 
-1. **LaTeX Live owns LaTeX editing, syntax, autocompletion, snippets, and PDF compilation**:
-   - Native CodeMirror 6 editor with full macOS keyboard shortcut fidelity (`Cmd+Z`, `Cmd+Shift+Z`, `Cmd+S`, `Cmd+Enter`).
-   - Seamless snippet expansion powered by `obsidian-latex-suite`.
-   - Dual-mode editing: clean code source mode and live rendered math mode.
-   - Side-by-side native canvas PDF preview with SyncTeX forward/reverse navigation.
-   - Fault-tolerant builds: preserves the last successful PDF on syntax errors.
+1. **LaTeX Live handles editing, snippets, and PDF compilation.**
+   - It runs a CodeMirror 6 editor with standard macOS shortcuts, including `Cmd+Z`, `Cmd+Shift+Z`, `Cmd+S`, and `Cmd+Enter`.
+   - It integrates with `obsidian-latex-suite` for snippet expansion.
+   - It supports both plain source mode and live rendered math mode.
+   - It renders a side-by-side canvas PDF preview with forward and reverse SyncTeX navigation.
+   - It keeps the last successful PDF on screen when a build hits a syntax error.
 
-2. **LaTeX References provides the mathematical reference system**:
-   - Integrates via LaTeX Live's official `registerTexEditorExtension` API.
-   - **Option + L (⌥ L)** opens the searchable mathematical reference picker.
-   - Searches definitions, theorems, lemmas, formulas across all course notes.
-   - Inserts `\gardenref{stable-id}{selected text}`.
-   - Maintains the 5-state publication lifecycle: `Draft` → `Approved Locally` → `Awaiting Deploy` → `Published` / `Deploy Failed`.
+2. **LaTeX References manages mathematical callout links.**
+   - It connects through LaTeX Live's `registerTexEditorExtension` API.
+   - Pressing `Option+L`, shown as `⌥ L`, opens a searchable mathematical reference picker.
+   - The picker searches definitions, theorems, lemmas, and formulas across course notes.
+   - Picking an item inserts `\gardenref{stable-id}{selected text}`.
+   - Each reference follows a 5-state publication lifecycle from `Draft` to `Approved Locally`, then `Awaiting Deploy`, and finally `Published` or `Deploy Failed`.
 
-3. **Digital Garden publishes approved references**:
-   - Approved references are deployed to `https://obsidian.koltensserver.com/latex-references/<id>/`.
-   - Unlisted: excluded from website navigation, search index, and graph view.
-   - Clickable links in compiled homework PDFs open directly to the published reference snapshot.
+3. **Digital Garden publishes approved references.**
+   - Approved references deploy to `https://obsidian.koltensserver.com/latex-references/<id>/`.
+   - Published references stay unlisted and excluded from site navigation, search results, and graph view.
+   - Clickable links in compiled homework PDFs open the published reference snapshot.
 
-4. **Standalone & Overleaf-Portable LaTeX (`gardenref.sty`)**:
-   - Installed globally in `~/Library/texmf/tex/latex/gardenref/gardenref.sty`.
-   - Compiles anywhere without Obsidian running (command-line `latexmk`, Overleaf, CI/CD).
-   - Resolves verified-live references using local `gardenrefs.tex`.
-   - Overleaf fallback via `\IfFileExists{gardenref.sty}{\usepackage{gardenref}}{}` followed by `\providecommand{\gardenref}[2]{#2}` in shared preambles renders plain text/math cleanly even when `gardenref.sty` and `gardenrefs.tex` are absent.
+4. **The `gardenref.sty` package compiles outside Obsidian and on Overleaf.**
+   - Install it globally at `~/Library/texmf/tex/latex/gardenref/gardenref.sty`.
+   - Documents compile without Obsidian using command-line `latexmk`, Overleaf, or continuous integration.
+   - The package resolves live references from the local `gardenrefs.tex` file.
+   - Putting `\IfFileExists{gardenref.sty}{\usepackage{gardenref}}{}` and `\providecommand{\gardenref}[2]{#2}` in a shared preamble falls back to plain text and math when `gardenref.sty` and `gardenrefs.tex` are absent.
 
 ---
 
-## The Reference Workflow
+## The reference workflow
 
-1. Open any `.tex` homework file (e.g. `MATH4281_HW8.tex`).
-2. Highlight a mathematical term (e.g., `homomorphism`) and press **Option + L (⌥ L)** to search and insert `\gardenref{def-group-homomorphism}{homomorphism}`.
-3. **Click any existing `\gardenref{id}{display-text}`** in the editor at any time to reopen the **Manage Reference Snapshot** modal, re-verify its live status, push updates, or click **Remove Link** to revert just that occurrence cleanly back to plain text (`Cmd+Z` undoable).
-4. Save/compile (`Cmd+S` or `Cmd+Enter`):
+1. Open a `.tex` homework file, such as `MATH4281_HW8.tex`.
+2. Highlight a mathematical term, such as `homomorphism`, and press `Option+L`, shown as `⌥ L`, to search and insert `\gardenref{def-group-homomorphism}{homomorphism}`.
+3. Click any `\gardenref{id}{display-text}` command in the editor to open the Manage Reference Snapshot modal. From there you can re-verify live status, push updates, or click Remove Link to revert that occurrence back to plain text with `Cmd+Z` undo support.
+4. Save or compile with `Cmd+S` or `Cmd+Enter`:
    - Verified references render as clickable hyperlinks to `https://obsidian.koltensserver.com/latex-references/<id>/`.
-   - On Overleaf (or any environment without `gardenref.sty`), `\gardenref` degrades cleanly to plain text/math with zero errors or warnings.
+   - On Overleaf or any setup without `gardenref.sty`, `\gardenref` renders as plain text and math without errors or warnings.
 
 ---
 
-## Repository Structure
+## Repository structure
 
 ```
 obsidian-latex-references/
@@ -83,7 +81,7 @@ obsidian-latex-references/
 
 ---
 
-## Verification & Testing
+## Verification and testing
 
 Run all test suites across the project:
 
@@ -91,11 +89,13 @@ Run all test suites across the project:
 npm test
 ```
 
-- **Reference Core Tests**: `node --test reference-core/tests/*.test.cjs`
-- **LaTeX Package Verification**: `./latex/tests/run_tests.sh`
-- **End-to-End Prototype**: `node --test tests/e2e_prototype.test.cjs`
-- **Architectural Isolation**: `node --test tests/isolation_verification.test.cjs`
-- **Real Homework Compatibility**: `node --test tests/homework_compatibility.test.cjs` (All 9 documents: HW1–HW8 + EXAM1_Review)
+Individual suites can be run directly:
+
+- Run `node --test reference-core/tests/*.test.cjs` for the reference core tests.
+- Run `./latex/tests/run_tests.sh` to verify the LaTeX package.
+- Run `node --test tests/e2e_prototype.test.cjs` for the end-to-end prototype suite.
+- Run `node --test tests/isolation_verification.test.cjs` for architectural isolation checks.
+- Run `node --test tests/homework_compatibility.test.cjs` to test all 9 homework documents, covering HW1 through HW8 and `EXAM1_Review`.
 
 ---
 
